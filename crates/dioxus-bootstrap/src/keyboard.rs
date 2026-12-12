@@ -6,14 +6,14 @@
 //! this helper is the single place that decides which key dismisses, so Modal
 //! and Offcanvas stay in agreement.
 
-use dioxus::prelude::Key;
+use dioxus::prelude::{Key, NamedKey};
 
 /// Whether a key press should dismiss a dismissible overlay (Modal, Offcanvas).
 ///
 /// Escape dismisses; everything else is ignored — matching Bootstrap's
 /// `keyboard: true` behaviour.
 pub(crate) fn is_escape_key(key: &Key) -> bool {
-    matches!(key, Key::Escape)
+    matches!(key, Key::Named(NamedKey::Escape))
 }
 
 #[cfg(test)]
@@ -22,13 +22,13 @@ mod tests {
 
     #[test]
     fn escape_dismisses() {
-        assert!(is_escape_key(&Key::Escape));
+        assert!(is_escape_key(&Key::Named(NamedKey::Escape)));
     }
 
     #[test]
     fn other_keys_do_not_dismiss() {
-        assert!(!is_escape_key(&Key::Enter));
-        assert!(!is_escape_key(&Key::ArrowLeft));
+        assert!(!is_escape_key(&Key::Named(NamedKey::Enter)));
+        assert!(!is_escape_key(&Key::Named(NamedKey::ArrowLeft)));
         assert!(!is_escape_key(&Key::Character("a".to_string())));
     }
 }

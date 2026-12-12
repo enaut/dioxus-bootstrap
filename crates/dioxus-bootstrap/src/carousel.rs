@@ -172,15 +172,15 @@ pub fn Carousel(props: CarouselProps) -> Element {
             // Keyboard navigation
             onkeydown: move |evt: KeyboardEvent| {
                 match evt.key() {
-                    Key::ArrowLeft => go_direction(SlideDirection::Prev),
-                    Key::ArrowRight => go_direction(SlideDirection::Next),
+                    Key::Named(NamedKey::ArrowLeft) => go_direction(SlideDirection::Prev),
+                    Key::Named(NamedKey::ArrowRight) => go_direction(SlideDirection::Next),
                     _ => {}
                 }
             },
             // Touch start
             ontouchstart: move |evt: TouchEvent| {
                 if let Some(touch) = evt.touches().first() {
-                    let coords: dioxus_elements::geometry::PagePoint = touch.page_coordinates();
+                    let coords = touch.page_coordinates();
                     touch_start_x.set(coords.x);
                 }
             },
@@ -188,7 +188,7 @@ pub fn Carousel(props: CarouselProps) -> Element {
             ontouchend: move |evt: TouchEvent| {
                 if let Some(touch) = evt.touches_changed().first() {
                     let start = *touch_start_x.read();
-                    let coords: dioxus_elements::geometry::PagePoint = touch.page_coordinates();
+                    let coords = touch.page_coordinates();
                     let diff = coords.x - start;
                     // Minimum swipe threshold of 50px
                     if diff < -50.0 {

@@ -1,6 +1,6 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use dioxus::core::{DynamicNode, TemplateNode, VNode};
+use dioxus::core::{DynamicNode, VNode};
 use dioxus::prelude::*;
 use gloo_timers::future::TimeoutFuture;
 
@@ -703,27 +703,17 @@ fn element_has_content(element: &Element) -> bool {
 }
 
 fn vnode_has_content(vnode: &VNode) -> bool {
-    vnode
-        .template
-        .roots
-        .iter()
-        .any(template_node_has_static_content)
-        || vnode.dynamic_nodes.iter().any(dynamic_node_has_content)
-}
-
-fn template_node_has_static_content(node: &TemplateNode) -> bool {
-    match node {
-        TemplateNode::Element { .. } => true,
-        TemplateNode::Text { text } => !text.is_empty(),
-        TemplateNode::Dynamic { .. } => false,
-    }
+    vnode.template().root_count() > 0
+        || vnode
+            .dynamic_node_values()
+            .iter()
+            .any(dynamic_node_has_content)
 }
 
 fn dynamic_node_has_content(node: &DynamicNode) -> bool {
     match node {
         DynamicNode::Component(_) => true,
         DynamicNode::Text(text) => !text.value.is_empty(),
-        DynamicNode::Placeholder(_) => false,
         DynamicNode::Fragment(nodes) => nodes.iter().any(vnode_has_content),
     }
 }
